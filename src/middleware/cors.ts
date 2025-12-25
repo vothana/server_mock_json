@@ -1,4 +1,4 @@
-import type { Request, Response, NextFunction } from "express";
+import type { NextFunction, Request, Response } from "express";
 import type { ServerConfig } from "../config/server.js";
 
 export function createCorsMiddleware(config: ServerConfig) {
@@ -23,7 +23,12 @@ export function createCorsMiddleware(config: ServerConfig) {
     }
 
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, Accept-Language");
+    // Allow all custom headers used by the client app
+    // Including: lang, xtoken, device-id, device-name, device-os, app-version, network-code, internet-signal
+    res.setHeader(
+      "Access-Control-Allow-Headers",
+      "Content-Type, Authorization, Accept-Language, lang, xtoken, device-id, device-name, device-os, app-version, network-code, internet-signal",
+    );
     res.setHeader("Access-Control-Allow-Credentials", "true");
 
     // Handle preflight requests
@@ -35,4 +40,3 @@ export function createCorsMiddleware(config: ServerConfig) {
     next();
   };
 }
-

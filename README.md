@@ -18,7 +18,7 @@ A lightweight, extensible Node.js mock server for testing with JSON data. Automa
 ### Installation
 
 ```bash
-pnpm install
+pnpm install --ignore-workspace
 ```
 
 ### Start Server

@@ -19,9 +19,11 @@ export type RouteConfig = {
   status?: number;
   delay?: number;
   match?: RouteMatch;
+  active?: boolean;
 };
 
 export type RouteConfigFile = {
+  active?: boolean;
   routes: RouteConfig[];
 };
 
@@ -61,7 +63,16 @@ export function loadRoutes(config: ServerConfig): RouteConfig[] {
         const configFile = JSON.parse(content) as RouteConfigFile;
 
         if (Array.isArray(configFile.routes)) {
-          routes.push(...configFile.routes);
+          // Apply file-level active property to routes if not explicitly set
+          const fileActive = configFile.active;
+          const routesWithFileActive = configFile.routes.map(route => {
+            // If route doesn't have active property, inherit from file-level
+            if (route.active === undefined && fileActive !== undefined) {
+              return { ...route, active: fileActive };
+            }
+            return route;
+          });
+          routes.push(...routesWithFileActive);
         }
       }
       catch (error) {
@@ -91,6 +102,8 @@ export function clearRouteCache(): void {
 }
 
 export function getAllRoutePaths(routes: RouteConfig[]): string[] {
-  return routes.map(route => route.path);
+  return routes
+    .filter(route => route.active !== false)
+    .map(route => route.path);
 }
 

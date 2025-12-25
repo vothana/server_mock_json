@@ -6,6 +6,35 @@ import { findFileForRoute } from "../utils/route-discovery.js";
 import type { RouteConfig } from "../config/routes.js";
 import type { ServerConfig } from "../config/server.js";
 
+/**
+ * Filter array by query parameters
+ * Supports filtering by _id, id, or any other property
+ * Returns a single item when filtering by id, or an array for other filters
+ */
+function filterArrayByQuery(array: any[], query: Record<string, any>): any | any[] | null {
+  if (!Array.isArray(array) || Object.keys(query).length === 0) {
+    return array;
+  }
+
+  // Filter by id or _id (most common case) - returns single item
+  if (query.id) {
+    // Exact match by _id or id field
+    const filtered = array.filter((item) => {
+      return item._id === query.id || item.id === query.id;
+    });
+
+    // Return the first match or null if not found
+    return filtered.length > 0 ? filtered[0] : null;
+  }
+
+  // Filter by other query parameters - returns array
+  return array.filter((item) => {
+    return Object.entries(query).every(([key, value]) => {
+      return item[key] === value || item[key]?._id === value;
+    });
+  });
+}
+
 export function createRouteHandler(
   config: ServerConfig,
   getRoutes: () => RouteConfig[],
@@ -66,6 +95,25 @@ export function createRouteHandler(
           message: `Failed to load response file: ${matchedRoute.file}`,
         });
         return;
+      }
+
+      // Filter data by query parameters if data is an array and query params exist
+      // This handles cases like /exam/detail?id=exam-math-002
+      if (Object.keys(query).length > 0) {
+        // If fileData has status/data structure, filter the data array
+        if (fileData && typeof fileData === "object" && "status" in fileData && "data" in fileData) {
+          if (Array.isArray(fileData.data)) {
+            const filtered = filterArrayByQuery(fileData.data, query);
+            fileData = {
+              ...fileData,
+              data: filtered,
+            };
+          }
+        }
+        // If fileData is directly an array, filter it
+        else if (Array.isArray(fileData)) {
+          fileData = filterArrayByQuery(fileData, query);
+        }
       }
 
       // Build response

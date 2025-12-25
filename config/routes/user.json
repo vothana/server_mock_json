@@ -1,0 +1,31 @@
+{
+  "active": false,
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/me/update-name",
+      "file": "user/name_change_history.json",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/me/update-name",
+      "file": "user/name_change_history.json",
+      "status": 200,
+      "delay": 500
+    },
+    {
+      "method": "GET",
+      "path": "/me/update-phone",
+      "file": "user/phone_change_history.json",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/me/update-phone",
+      "file": "user/phone_change_history.json",
+      "status": 200,
+      "delay": 500
+    }
+  ]
+}

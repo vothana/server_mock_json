@@ -1,27 +1,51 @@
 import type { Request, Response } from "express";
-import { getAllRoutePaths } from "../config/routes.js";
 import type { RouteConfig } from "../config/routes.js";
 import type { ServerConfig } from "../config/server.js";
 
 export function createMapHandler(
-  _config: ServerConfig,
+  config: ServerConfig,
   getRoutes: () => RouteConfig[],
 ) {
-  return (_req: Request, res: Response): void => {
+  return (req: Request, res: Response): void => {
     try {
       // Get all routes from configuration only
       const routes = getRoutes();
-      const configuredPaths = getAllRoutePaths(routes);
+      // Filter out inactive routes (active === false)
+      const activeRoutes = routes.filter(route => route.active !== false);
 
-      // Add /api/ prefix to all endpoints for consistency
-      const endpoints = Array.from(new Set(configuredPaths))
-        .map(path => path.startsWith("/api/") ? path : `/api${path}`)
-        .sort();
+      // Build base URL from request or config
+      const protocol = req.protocol || "http";
+      const host = req.get("host") || `localhost:${config.port || 3001}`;
+      const baseUrl = `${protocol}://${host}`;
+
+      // Normalize paths to include /api/ prefix for consistency
+      const normalizedRoutes = activeRoutes.map((route) => {
+        const normalizedPath = route.path.startsWith("/api/") ? route.path : `/api${route.path}`;
+        const routeData: RouteConfig & { url?: string } = {
+          ...route,
+          path: normalizedPath,
+        };
+
+        // Add full URL for GET methods
+        if (route.method === "GET") {
+          routeData.url = `${baseUrl}${normalizedPath}`;
+        }
+
+        return routeData;
+      });
+
+      // Sort routes by path length (longer paths first) then by method
+      normalizedRoutes.sort((a, b) => {
+        if (b.path.length !== a.path.length) {
+          return b.path.length - a.path.length;
+        }
+        return a.method.localeCompare(b.method);
+      });
 
       res.json({
-        endpoints,
-        count: endpoints.length,
-        configured: endpoints.length,
+        routes: normalizedRoutes,
+        count: normalizedRoutes.length,
+        configured: normalizedRoutes.length,
       });
     }
     catch (error) {
@@ -33,4 +57,3 @@ export function createMapHandler(
     }
   };
 }
-
