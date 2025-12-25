@@ -1,0 +1,61 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/qcm",
+      "file": "assessment/qcm_response.json",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/qcm/start",
+      "file": "assessment/start/qcm_strart_data_response.json",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/qcm/stop",
+      "file": "assessment/mock/qcm_response_mock.json",
+      "status": 200,
+      "delay": 500
+    },
+    {
+      "method": "GET",
+      "path": "/exercises",
+      "file": "assessment/exercise_response_structure.json",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/exercises/start",
+      "file": "assessment/start/questions_of_a_topic-exercise.json",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/exam",
+      "file": "assessment/exam/exam_data_list.json",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/exam/detail",
+      "file": "assessment/exam/exam_data_details.json",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/exam/start",
+      "file": "assessment/exam/exam_data_start.json",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/exam/stop",
+      "file": "assessment/exam/exam_data_start.json",
+      "status": 200,
+      "delay": 300
+    }
+  ]
+}
+
