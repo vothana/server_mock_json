@@ -7,20 +7,49 @@ import type { RouteConfig } from "../config/routes.js";
 import type { ServerConfig } from "../config/server.js";
 
 /**
+ * Pagination and control parameters that should be ignored when filtering
+ */
+const PAGINATION_PARAMS = new Set([
+  "p",
+  "page",
+  "limit",
+  "offset",
+  "skip",
+  "take",
+  "per_page",
+  "perPage",
+  "size",
+  "sort",
+  "order",
+  "orderBy",
+]);
+
+/**
  * Filter array by query parameters
  * Supports filtering by _id, id, or any other property
  * Returns a single item when filtering by id, or an array for other filters
+ * Pagination parameters are ignored
  */
 function filterArrayByQuery(array: any[], query: Record<string, any>): any | any[] | null {
   if (!Array.isArray(array) || Object.keys(query).length === 0) {
     return array;
   }
 
+  // Remove pagination parameters from query before filtering
+  const filterQuery = Object.fromEntries(
+    Object.entries(query).filter(([key]) => !PAGINATION_PARAMS.has(key)),
+  );
+
+  // If no filter parameters remain, return the original array
+  if (Object.keys(filterQuery).length === 0) {
+    return array;
+  }
+
   // Filter by id or _id (most common case) - returns single item
-  if (query.id) {
+  if (filterQuery.id) {
     // Exact match by _id or id field
     const filtered = array.filter((item) => {
-      return item._id === query.id || item.id === query.id;
+      return item._id === filterQuery.id || item.id === filterQuery.id;
     });
 
     // Return the first match or null if not found
@@ -29,7 +58,7 @@ function filterArrayByQuery(array: any[], query: Record<string, any>): any | any
 
   // Filter by other query parameters - returns array
   return array.filter((item) => {
-    return Object.entries(query).every(([key, value]) => {
+    return Object.entries(filterQuery).every(([key, value]) => {
       return item[key] === value || item[key]?._id === value;
     });
   });

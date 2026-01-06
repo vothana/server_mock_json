@@ -1,0 +1,29 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/etalk/message",
+      "file": "etalk/message_list.json",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/etalk/message/list",
+      "file": "etalk/message_list.json",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/etalk/contact",
+      "file": "etalk/contact_list.json",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/etalk/contact/list",
+      "file": "etalk/contact_list.json",
+      "status": 200
+    }
+  ]
+}
+
